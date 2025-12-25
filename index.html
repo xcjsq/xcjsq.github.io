@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>息差计算器</title>
+
+    <style>
+
+        * {
+
+            margin: 0;
+
+            padding: 0;
+
+            box-sizing: border-box;
+
+            font-family: 'Arial', sans-serif;
+
+        }
+
+        
+
+        body {
+
+            background: #f0f2f5;
+
+            min-height: 100vh;
+
+            display: flex;
+
+            justify-content: center;
+
+            align-items: center;
+
+            padding: 20px;
+
+        }
+
+        
+
+        .calculator {
+
+            background: white;
+
+            border-radius: 15px;
+
+            padding: 30px;
+
+            width: 100%;
+
+            max-width: 600px;
+
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+
+        }
+
+        
+
+        h1 {
+
+            color: #1a73e8;
+
+            text-align: center;
+
+            margin-bottom: 20px;
+
+            font-size: 28px;
+
+        }
+
+        
+
+        .formula-info {
+
+            background: #e8f0fe;
+
+            padding: 15px;
+
+            border-radius: 10px;
+
+            margin-bottom: 25px;
+
+        }
+
+        
+
+        .formula-info h3 {
+
+            color: #1a73e8;
+
+            margin-bottom: 10px;
+
+            font-size: 18px;
+
+        }
+
+        
+
+        .formula-detail {
+
+            font-size: 16px;
+
+            color: #202124;
+
+            line-height: 1.6;
+
+            margin-bottom: 5px;
+
+        }
+
+        
+
+        .formula-detail.highlight {
+
+            font-weight: bold;
+
+            color: #d32f2f;
+
+            background: #ffebee;
+
+            padding: 8px;
+
+            border-radius: 5px;
+
+            margin-top: 10px;
+
+            font-size: 17px;
+
+        }
+
+        
+
+        .fixed-values {
+
+            display: flex;
+
+            justify-content: space-between;
+
+            margin: 10px 0;
+
+            flex-wrap: wrap;
+
+        }
+
+        
+
+        .fixed-value {
+
+            background: #f1f8e9;
+
+            padding: 8px 15px;
+
+            border-radius: 6px;
+
+            margin: 5px;
+
+            flex: 1;
+
+            min-width: 200px;
+
+        }
+
+        
+
+        .input-group {
+
+            margin-bottom: 20px;
+
+        }
+
+        
+
+        label {
+
+            display: block;
+
+            margin-bottom: 8px;
+
+            font-weight: 600;
+
+            color: #202124;
+
+            font-size: 16px;
+
+        }
+
+        
+
+        input[type="number"] {
+
+            width: 100%;
+
+            padding: 12px 15px;
+
+            border: 2px solid #dadce0;
+
+            border-radius: 8px;
+
+            font-size: 16px;
+
+            transition: all 0.2s;
+
+        }
+
+        
+
+        input[type="number"]:focus {
+
+            border-color: #1a73e8;
+
+            outline: none;
+
+            box-shadow: 0 0 0 3px rgba(26, 115, 232, 0.1);
+
+        }
+
+        
+
+        .input-with-unit {
+
+            display: flex;
+
+            align-items: center;
+
+        }
+
+        
+
+        .input-with-unit input {
+
+            flex: 1;
+
+            margin-right: 10px;
+
+        }
+
+        
+
+        .unit {
+
+            color: #5f6368;
+
+            font-size: 14px;
+
+            min-width: 40px;
+
+        }
+
+        
+
+        button {
+
+            width: 100%;
+
+            padding: 15px;
+
+            background: #1a73e8;
+
+            color: white;
+
+            border: none;
+
+            border-radius: 8px;
+
+            font-size: 18px;
+
+            font-weight: 600;
+
+            cursor: pointer;
+
+            transition: all 0.2s;
+
+            margin: 10px 0;
+
+        }
+
+        
+
+        button:hover {
+
+            background: #0d62d9;
+
+            transform: translateY(-1px);
+
+            box-shadow: 0 4px 12px rgba(26, 115, 232, 0.3);
+
+        }
+
+        
+
+        .result-section {
+
+            margin-top: 25px;
+
+            background: #f8f9fa;
+
+            padding: 20px;
+
+            border-radius: 10px;
+
+            text-align: center;
+
+        }
+
+        
+
+        .result-title {
+
+            color: #202124;
+
+            margin-bottom: 15px;
+
+            font-size: 18px;
+
+        }
+
+        
+
+        .result-value {
+
+            font-size: 36px;
+
+            font-weight: bold;
+
+            color: #1a73e8;
+
+            padding: 15px;
+
+            background: white;
+
+            border-radius: 8px;
+
+            margin-bottom: 10px;
+
+            min-height: 70px;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+        }
+
+        
+
+        .result-negative {
+
+            color: #d32f2f !important;
+
+        }
+
+        
+
+        .result-positive {
+
+            color: #388e3c !important;
+
+        }
+
+        
+
+        .calculation-detail {
+
+            background: white;
+
+            padding: 15px;
+
+            border-radius: 8px;
+
+            color: #5f6368;
+
+            font-size: 15px;
+
+            margin-top: 10px;
+
+            line-height: 1.6;
+
+            text-align: left;
+
+        }
+
+        
+
+        .detail-step {
+
+            margin-bottom: 8px;
+
+        }
+
+        
+
+        .history {
+
+            margin-top: 25px;
+
+            padding-top: 15px;
+
+            border-top: 1px solid #eee;
+
+        }
+
+        
+
+        .history h4 {
+
+            color: #202124;
+
+            margin-bottom: 10px;
+
+        }
+
+        
+
+        #historyList {
+
+            list-style: none;
+
+            max-height: 200px;
+
+            overflow-y: auto;
+
+            background: #f8f9fa;
+
+            border-radius: 8px;
+
+            padding: 10px;
+
+        }
+
+        
+
+        #historyList li {
+
+            padding: 10px 15px;
+
+            margin-bottom: 8px;
+
+            background: white;
+
+            border-radius: 6px;
+
+            border-left: 4px solid #1a73e8;
+
+            font-size: 14px;
+
+        }
+
+        
+
+        /* 响应式设计 */
+
+        @media (max-width: 480px) {
+
+            .calculator {
+
+                padding: 20px;
+
+            }
+
+            
+
+            h1 {
+
+                font-size: 24px;
+
+            }
+
+            
+
+            .result-value {
+
+                font-size: 28px;
+
+            }
+
+            
+
+            .fixed-value {
+
+                min-width: 100%;
+
+            }
+
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <div class="calculator">
+
+        <h1>息差计算器</h1>
+
+        <div class="input-group">
+
+            <label for="inputC">请输入客户利率:</label>
+
+            <div class="input-with-unit">
+
+                <input type="number" id="inputC" step="0.01">
+
+                <span class="unit">%</span>
+
+            </div>
+
+        </div>
+
+        
+
+        <div class="input-group">
+
+            <label for="inputD">请输入资金成本率:</label>
+
+            <div class="input-with-unit">
+
+                <input type="number" id="inputD"  step="0.01">
+
+                <span class="unit">%</span>
+
+            </div>
+
+        </div>
+
+        
+
+        <button id="calculateBtn">计算息差</button>
+
+        
+
+        <div class="result-section">
+
+            <div class="result-title">计算结果</div>
+
+            <div class="result-value" id="resultValue">等待输入...</div>
+
+            <div class="calculation-detail" id="detailBox">
+
+                请输入客户利率和资金成本率后点击计算
+
+            </div>
+
+        </div>
+
+                <div class="formula-info">
+
+            <h3>计算公式</h3>
+
+            <div class="formula-detail">息差 = 客户利率 - 资金成本率 - 投保基金 - 增值税金及附加</div>
+
+            
+
+            <div class="fixed-values">
+
+                <div class="fixed-value">
+
+                    <strong>投保基金 :</strong> 0.75%
+
+                </div>
+
+                <div class="fixed-value">
+
+                    <strong>增值税金及附加 :</strong> 6.72%
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    
+
+    <script>
+
+        // 获取HTML元素
+
+        const inputC = document.getElementById('inputC');
+
+        const inputD = document.getElementById('inputD');
+
+        const calculateBtn = document.getElementById('calculateBtn');
+
+        const resultValue = document.getElementById('resultValue');
+
+        const detailBox = document.getElementById('detailBox');
+
+        const historyList = document.getElementById('historyList');
+
+        
+
+        // 固定值 (百分比，使用时需要除以100)
+
+        const A = 0.75;  // 投保基金 0.75%
+
+        const B = 6.72;  // 增值税金及附加 6.72%
+
+        
+
+        // 计算公式：结果 = C - D - (1/1.06)A - (1/1.06)B
+
+        function calculateFormula(C, D) {
+
+            // 转换为小数 (百分比除以100)
+
+            const cDecimal = C / 100;
+
+            const dDecimal = D / 100;
+
+            const aDecimal = A / 100;
+
+            const bDecimal = B / 100;
+
+            
+
+            // 计算价税分离后的值 (除以1.06)
+
+            const taxFactor = cDecimal  / 1.06;
+
+            const aTaxAdjusted = aDecimal * taxFactor;
+
+            const bTaxAdjusted = bDecimal * taxFactor;
+
+            
+
+            // 计算息差
+
+            const spread = cDecimal - dDecimal - aTaxAdjusted - bTaxAdjusted;
+
+            
+
+            // 返回百分比形式的结果
+
+            return {
+
+                spreadPercentage: spread * 100,  // 转换回百分比
+
+                details: {
+
+                    c: C,
+
+                    d: D,
+
+                    aTaxAdjusted: aTaxAdjusted * 100,  // 转换为百分比显示
+
+                    bTaxAdjusted: bTaxAdjusted * 100   // 转换为百分比显示
+
+                }
+
+            };
+
+        }
+
+        
+
+        // 格式化数字，保留指定小数位数
+
+        function formatNumber(num, decimals = 2) {
+
+            return parseFloat(num.toFixed(decimals));
+
+        }
+
+        
+
+        // 计算按钮点击事件
+
+        calculateBtn.addEventListener('click', function() {
+
+            // 获取输入值
+
+            const C = parseFloat(inputC.value);
+
+            const D = parseFloat(inputD.value);
+
+            
+
+            // 检查是否输入了有效值
+
+            if (isNaN(C) || isNaN(D)) {
+
+                resultValue.textContent = '请输入有效数值';
+
+                resultValue.style.color = '#ea4335';
+
+                resultValue.classList.remove('result-positive', 'result-negative');
+
+                detailBox.textContent = '请输入有效的客户利率和资金成本率';
+
+                return;
+
+            }
+
+            
+
+            // 执行计算
+
+            const result = calculateFormula(C, D);
+
+            const spread = formatNumber(result.spreadPercentage, 4);
+
+            
+
+            // 显示结果
+
+            resultValue.textContent = spread + '%';
+
+            
+
+            // 根据结果正负设置颜色
+
+            if (spread > 0) {
+
+                resultValue.classList.remove('result-negative');
+
+                resultValue.classList.add('result-positive');
+
+                resultValue.style.color = '';
+
+            } else if (spread < 0) {
+
+                resultValue.classList.remove('result-positive');
+
+                resultValue.classList.add('result-negative');
+
+                resultValue.style.color = '';
+
+            } else {
+
+                resultValue.classList.remove('result-positive', 'result-negative');
+
+                resultValue.style.color = '#1a73e8';
+
+            }
+
+
+        });
+
+        
+
+        
+        // 按回车键也可以计算
+
+        document.addEventListener('keypress', function(e) {
+
+            if (e.key === 'Enter') {
+
+                calculateBtn.click();
+
+            }
+
+        });
+
+        
+
+        // 输入框改变时重置结果
+
+        inputC.addEventListener('input', function() {
+
+            resultValue.textContent = '等待计算...';
+
+            resultValue.classList.remove('result-positive', 'result-negative');
+
+            resultValue.style.color = '#1a73e8';
+
+        });
+
+        
+
+        inputD.addEventListener('input', function() {
+
+            resultValue.textContent = '等待计算...';
+
+            resultValue.classList.remove('result-positive', 'result-negative');
+
+            resultValue.style.color = '#1a73e8';
+
+        });
+
+        
+
+        
+
+    </script>
+
+</body>
+
+</html>
